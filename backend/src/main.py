@@ -1,30 +1,45 @@
-"""Point d'entrée de l'API Time Manager."""
+"""Point d'entrée de l'API Time Manager : crée l'application et y branche les routers."""
 
-import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-""" APPLICATION """
-
-app = FastAPI(
-    title="Time Manager API",
-    version="0.1.0",
-    docs_url="/api/docs",
-    redoc_url=None,
-    openapi_url="/api/openapi.json",
-)
+import models  # noqa: F401  (enregistre toutes les tables avant create_all)
+from database.db import Base, engine
+from routers import absences, equipes, pointages, users
 
 
-""" ROUTES """
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Prépare la base au démarrage de l'API.
 
+    Le code avant ``yield`` s'exécute au démarrage, celui après ``yield`` à l'arrêt.
+    Au démarrage, les tables qui n'existent pas encore sont créées à partir des
+    modèles importés. Une table qui existe déjà n'est pas modifiée.
 
-@app.get("/api/health", tags=["health"])
-def health():
-    """Indique que l'API répond et dans quel environnement elle tourne.
+    Parameters
+    ----------
+    app : FastAPI
+        L'application qui démarre.
 
-    Returns
-    -------
-    dict
-        Statut de l'API et nom de l'environnement (development, preprod, production).
+    Yields
+    ------
+    None
+        Rend la main à FastAPI tant que l'API tourne.
     """
-    return {"status": "ok", "env": os.getenv("APP_ENV", "development")}
+    Base.metadata.create_all(engine)
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+
+app.include_router(users.router)
+app.include_router(equipes.router)
+app.include_router(pointages.router)
+app.include_router(absences.router)
+
+
+@app.get("/")
+def init():
+    """Route de test temporaire, qui indique que l'API répond."""
+    return {"init": "test"}
