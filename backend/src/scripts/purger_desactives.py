@@ -6,7 +6,7 @@ Un an correspond à la durée de conservation des relevés du temps de travail.
 
 Lancement depuis le conteneur, à la racine du projet ::
 
-    docker compose -f compose.yaml -f compose.dev.yaml exec -w /app/src backend \\
+    docker compose -f docker-compose.yaml -f docker-compose.dev.yaml exec -w /app/src backend \\
         python -m scripts.purger_desactives
 
 Ajouter ``--simulation`` pour voir qui serait supprimé, sans rien supprimer.

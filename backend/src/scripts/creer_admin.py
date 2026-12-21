@@ -6,7 +6,7 @@ du compte Microsoft avec lequel l'admin se connectera.
 
 Lancement depuis le conteneur, à la racine du projet ::
 
-    docker compose -f compose.yaml -f compose.dev.yaml exec -w /app/src backend \\
+    docker compose -f docker-compose.yaml -f docker-compose.dev.yaml exec -w /app/src backend \\
         python -m scripts.creer_admin --mail prenom.nom@ecole.fr --nom Nom --prenom Prénom
 """
 
