@@ -212,7 +212,7 @@ def update_user(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Aucun utilisateur trouvé."
         )
-    champs_envoyes = user_data.model_dump(exclude_none=True)
+    champs_envoyes = user_data.model_dump(exclude_unset=True)
     for cle, nouvelle_valeur in champs_envoyes.items():
         setattr(user, cle, nouvelle_valeur)
     try:

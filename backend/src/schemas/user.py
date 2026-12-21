@@ -5,7 +5,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from models.enums import Role
 
@@ -124,6 +124,8 @@ class UserUpdate(BaseModel):
     Les règles sont les mêmes qu'à la création, mais chaque champ est facultatif.
     Comme pour ``UserCreate``, les espaces autour des textes sont retirés et
     tout champ non déclaré fait refuser la requête (erreur 422).
+    Envoyer ``null`` efface un champ facultatif (``telephone``, ``photo_profil``,
+    ``equipe_id``) et fait refuser la requête sur les autres.
 
     Attributes
     ----------
@@ -134,15 +136,15 @@ class UserUpdate(BaseModel):
     mail : str or None
         Nouveau e-mail, ``None`` s'il n'est pas modifié.
     telephone : str or None
-        Nouveau téléphone, ``None`` s'il n'est pas modifié.
+        Nouveau téléphone, ``None`` pour l'effacer.
     photo_profil : str or None
-        Nouvelle photo de profil, ``None`` si elle n'est pas modifiée.
+        Nouvelle photo de profil, ``None`` pour l'effacer.
     role : Role or None
         Nouveau rôle (nommer ou retirer un manager), ``None`` s'il n'est pas modifié.
     solde_conges : Decimal or None
         Nouveau solde de congés, ``None`` s'il n'est pas modifié.
     equipe_id : uuid.UUID or None
-        Nouvelle équipe, ``None`` si elle n'est pas modifiée.
+        Nouvelle équipe, ``None`` pour retirer l'utilisateur de son équipe.
     """
 
     model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
@@ -155,3 +157,31 @@ class UserUpdate(BaseModel):
     role: Role | None = None
     solde_conges: Solde | None = None
     equipe_id: uuid.UUID | None = None
+
+    @field_validator("nom", "prenom", "mail", "role", "solde_conges")
+    @classmethod
+    def refuser_null(cls, value: object) -> object:
+        """Refuse un ``null`` explicite sur les champs obligatoires en base.
+
+        Un champ absent de la requête n'est pas contrôlé : Pydantic ne passe pas
+        les valeurs par défaut dans les validateurs. ``telephone``, ``photo_profil``
+        et ``equipe_id`` ne sont pas concernés : ``null`` sert à les effacer.
+
+        Parameters
+        ----------
+        value : object
+            Valeur envoyée, déjà validée par le type du champ.
+
+        Returns
+        -------
+        object
+            La même valeur, inchangée.
+
+        Raises
+        ------
+        ValueError
+            Si la valeur est ``None`` (l'API répond 422).
+        """
+        if value is None:
+            raise ValueError("Ce champ est obligatoire : il ne peut pas être null.")
+        return value

@@ -15,7 +15,7 @@ Ce fichier garde la trace des choix de l'équipe et de leurs raisons.
 | 5 | [Solde de congés vérifié deux fois](#5-solde-de-congés-vérifié-deux-fois) | Proposée | À écrire |
 | 6 | [Désactiver un utilisateur au lieu de le supprimer](#6-désactiver-un-utilisateur-au-lieu-de-le-supprimer) | Proposée | En place, sauf le refus de connexion |
 | 7 | [Identifiants en UUID v7](#7-identifiants-en-uuid-v7) | Proposée | En place |
-| 8 | [PATCH : distinguer « absent » et « null »](#8-patch--distinguer--absent--et--null-) | Proposée | À écrire |
+| 8 | [PATCH : distinguer « absent » et « null »](#8-patch--distinguer--absent--et--null-) | Proposée | En place |
 
 ---
 
@@ -133,6 +133,8 @@ Ce fichier garde la trace des choix de l'équipe et de leurs raisons.
 - un champ absent n'est pas modifié ;
 - `null` efface les champs facultatifs : `telephone`, `photo_profil`, `equipe_id` ;
 - `null` est refusé (422) sur les champs obligatoires : `nom`, `prenom`, `mail`, `role`, `solde_conges`.
+
+Même règle dans `PATCH /equipes/{id}`, où `nom` et `manager_id` sont obligatoires.
 
 **Pourquoi.** Si l'API ignore les `null`, on ne peut pas effacer un numéro de téléphone.
 

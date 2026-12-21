@@ -168,7 +168,7 @@ def update_equipe(
         409 si le nom est pris ou si le manager gère déjà une équipe.
     """
     equipe = get_equipe_ou_404(session, equipe_id)
-    champs_envoyes = equipe_data.model_dump(exclude_none=True)
+    champs_envoyes = equipe_data.model_dump(exclude_unset=True)
     if "manager_id" in champs_envoyes:
         equipes.verifier_manager(session, champs_envoyes["manager_id"])
     for cle, nouvelle_valeur in champs_envoyes.items():

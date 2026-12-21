@@ -3,7 +3,7 @@
 import uuid
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 # Nom d'équipe : même longueur maximale que la colonne en base (VARCHAR(100)).
 NomEquipe = Annotated[str, Field(min_length=1, max_length=100)]
@@ -61,3 +61,30 @@ class EquipeUpdate(BaseModel):
 
     nom: NomEquipe | None = None
     manager_id: uuid.UUID | None = None
+
+    @field_validator("nom", "manager_id")
+    @classmethod
+    def refuser_null(cls, value: object) -> object:
+        """Refuse un ``null`` explicite : le nom et le manager sont obligatoires en base.
+
+        Un champ absent de la requête n'est pas contrôlé : Pydantic ne passe pas
+        les valeurs par défaut dans les validateurs.
+
+        Parameters
+        ----------
+        value : object
+            Valeur envoyée, déjà validée par le type du champ.
+
+        Returns
+        -------
+        object
+            La même valeur, inchangée.
+
+        Raises
+        ------
+        ValueError
+            Si la valeur est ``None`` (l'API répond 422).
+        """
+        if value is None:
+            raise ValueError("Ce champ est obligatoire : il ne peut pas être null.")
+        return value
