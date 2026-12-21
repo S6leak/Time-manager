@@ -30,7 +30,7 @@ class AbsenceCreate(BaseModel):
         Précision libre, 500 caractères au plus.
     """
 
-    model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     date_debut: date
     date_fin: date
@@ -79,6 +79,6 @@ class AbsenceDecision(BaseModel):
         Nouvel état. ``EN_ATTENTE`` est refusé (erreur 422).
     """
 
-    model_config = ConfigDict(extra='forbid')
+    model_config = ConfigDict(extra="forbid")
 
     etat: Literal[EtatAbsence.ACCEPTEE, EtatAbsence.REFUSEE]

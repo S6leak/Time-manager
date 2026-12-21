@@ -79,7 +79,7 @@ def exiger_role(*roles: Role) -> Callable[[User], User]:
         if utilisateur.role not in roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Vous n'avez pas le droit de faire cette action."
+                detail="Vous n'avez pas le droit de faire cette action.",
             )
         return utilisateur
 

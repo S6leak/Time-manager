@@ -46,10 +46,7 @@ def get_equipe_ou_404(session: Session, equipe_id: uuid.UUID) -> Equipe:
     """
     equipe = session.get(Equipe, equipe_id)
     if equipe is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Aucune équipe trouvée."
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aucune équipe trouvée.")
     return equipe
 
 
@@ -269,8 +266,7 @@ def ajouter_membre(
     membre = session.get(User, user_id)
     if membre is None or membre.desactive_le is not None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Aucun utilisateur actif trouvé."
+            status_code=status.HTTP_404_NOT_FOUND, detail="Aucun utilisateur actif trouvé."
         )
     membre.equipe_id = equipe.id
     session.commit()
@@ -309,7 +305,7 @@ def retirer_membre(
     if membre is None or membre.equipe_id != equipe.id:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Cet utilisateur n'est pas membre de l'équipe."
+            detail="Cet utilisateur n'est pas membre de l'équipe.",
         )
     membre.equipe_id = None
     session.commit()

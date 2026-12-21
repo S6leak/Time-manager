@@ -56,9 +56,7 @@ def get_my_absences(utilisateur: UtilisateurCourant, session: SessionDep) -> lis
         Ses absences, vide s'il n'en a aucune.
     """
     return session.scalars(
-        select(Absence)
-        .where(Absence.user_id == utilisateur.id)
-        .order_by(Absence.date_debut.desc())
+        select(Absence).where(Absence.user_id == utilisateur.id).order_by(Absence.date_debut.desc())
     ).all()
 
 

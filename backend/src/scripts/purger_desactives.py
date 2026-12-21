@@ -53,9 +53,7 @@ def purger(simulation: bool) -> list[str]:
 def main() -> None:
     """Point d'entrée du script : lit l'option ``--simulation`` puis purge."""
     parseur = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parseur.add_argument(
-        "--simulation", action="store_true", help="Liste sans supprimer"
-    )
+    parseur.add_argument("--simulation", action="store_true", help="Liste sans supprimer")
     arguments = parseur.parse_args()
     mails = purger(arguments.simulation)
     verbe = "seraient supprimés" if arguments.simulation else "supprimés"

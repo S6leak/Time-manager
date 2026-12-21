@@ -83,7 +83,7 @@ class UserCreate(UserBase):
         Équipe de l'utilisateur, facultative.
     """
 
-    model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     role: Role = Role.EMPLOYE
     solde_conges: Solde = Decimal("0")
@@ -147,7 +147,7 @@ class UserUpdate(BaseModel):
         Nouvelle équipe, ``None`` pour retirer l'utilisateur de son équipe.
     """
 
-    model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     nom: Identite | None = None
     prenom: Identite | None = None

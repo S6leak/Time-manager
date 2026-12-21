@@ -20,7 +20,7 @@ class EquipeCreate(BaseModel):
         Utilisateur qui gère l'équipe.
     """
 
-    model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     nom: NomEquipe
     manager_id: uuid.UUID
@@ -57,7 +57,7 @@ class EquipeUpdate(BaseModel):
         Nouveau manager, ``None`` s'il n'est pas modifié.
     """
 
-    model_config = ConfigDict(str_strip_whitespace=True, extra='forbid')
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     nom: NomEquipe | None = None
     manager_id: uuid.UUID | None = None

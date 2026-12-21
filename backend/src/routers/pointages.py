@@ -70,7 +70,5 @@ def get_my_pointages(utilisateur: UtilisateurCourant, session: SessionDep) -> li
         Ses pointages, vide s'il n'en a aucun.
     """
     return session.scalars(
-        select(Pointage)
-        .where(Pointage.user_id == utilisateur.id)
-        .order_by(Pointage.arrivee.desc())
+        select(Pointage).where(Pointage.user_id == utilisateur.id).order_by(Pointage.arrivee.desc())
     ).all()

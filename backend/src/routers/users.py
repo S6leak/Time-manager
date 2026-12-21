@@ -52,16 +52,14 @@ def create_user(user_data: UserCreate, session: SessionDep, admin: Admin) -> Use
         session.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Cet e-mail est déjà utilisé, ou l'équipe n'existe pas."
+            detail="Cet e-mail est déjà utilisé, ou l'équipe n'existe pas.",
         ) from None
     session.refresh(user)
     return user
 
 
 @router.get("/")
-def get_users(
-    session: SessionDep, admin: Admin, desactives: bool = False
-) -> list[UserRead]:
+def get_users(session: SessionDep, admin: Admin, desactives: bool = False) -> list[UserRead]:
     """Liste les utilisateurs actifs, ou les désactivés (réservé à l'admin).
 
     Répond 200 avec la liste, vide s'il n'y a aucun utilisateur.
@@ -123,18 +121,12 @@ def get_my_bilan(utilisateur: UtilisateurCourant, session: SessionDep) -> Bilan:
         Ses pointages et ses absences, du plus récent au plus ancien, et son solde.
     """
     pointages = session.scalars(
-        select(Pointage)
-        .where(Pointage.user_id == utilisateur.id)
-        .order_by(Pointage.arrivee.desc())
+        select(Pointage).where(Pointage.user_id == utilisateur.id).order_by(Pointage.arrivee.desc())
     ).all()
     absences = session.scalars(
-        select(Absence)
-        .where(Absence.user_id == utilisateur.id)
-        .order_by(Absence.date_debut.desc())
+        select(Absence).where(Absence.user_id == utilisateur.id).order_by(Absence.date_debut.desc())
     ).all()
-    return Bilan(
-        pointages=pointages, absences=absences, solde_conges=utilisateur.solde_conges
-    )
+    return Bilan(pointages=pointages, absences=absences, solde_conges=utilisateur.solde_conges)
 
 
 @router.get("/{user_id}")
@@ -166,8 +158,7 @@ def get_user(user_id: uuid.UUID, session: SessionDep, admin: Admin) -> UserRead:
     user = session.get(User, user_id)
     if user is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Aucun utilisateur trouvé."
+            status_code=status.HTTP_404_NOT_FOUND, detail="Aucun utilisateur trouvé."
         )
     return user
 
@@ -209,8 +200,7 @@ def update_user(
     user = session.get(User, user_id)
     if user is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Aucun utilisateur trouvé."
+            status_code=status.HTTP_404_NOT_FOUND, detail="Aucun utilisateur trouvé."
         )
     champs_envoyes = user_data.model_dump(exclude_unset=True)
     for cle, nouvelle_valeur in champs_envoyes.items():
@@ -221,7 +211,7 @@ def update_user(
         session.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Cet e-mail est déjà utilisé, ou l'équipe n'existe pas."
+            detail="Cet e-mail est déjà utilisé, ou l'équipe n'existe pas.",
         ) from None
     session.refresh(user)
     return user
@@ -255,14 +245,13 @@ def desactiver_user(user_id: uuid.UUID, session: SessionDep, admin: Admin) -> No
     user = session.get(User, user_id)
     if user is None or user.desactive_le is not None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Aucun utilisateur actif trouvé."
+            status_code=status.HTTP_404_NOT_FOUND, detail="Aucun utilisateur actif trouvé."
         )
     equipe_geree = session.scalars(select(Equipe).where(Equipe.manager_id == user.id)).first()
     if equipe_geree is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Cet utilisateur gère une équipe : changez d'abord son manager."
+            detail="Cet utilisateur gère une équipe : changez d'abord son manager.",
         )
     user.desactive_le = datetime.now(UTC)
     user.equipe_id = None
@@ -300,13 +289,11 @@ def reactiver_user(user_id: uuid.UUID, session: SessionDep, admin: Admin) -> Use
     user = session.get(User, user_id)
     if user is None:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Aucun utilisateur trouvé."
+            status_code=status.HTTP_404_NOT_FOUND, detail="Aucun utilisateur trouvé."
         )
     if user.desactive_le is None:
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Cet utilisateur est déjà actif."
+            status_code=status.HTTP_409_CONFLICT, detail="Cet utilisateur est déjà actif."
         )
     user.desactive_le = None
     session.commit()
